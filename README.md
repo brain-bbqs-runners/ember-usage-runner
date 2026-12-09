@@ -16,7 +16,7 @@ and the pre-run check through [CodyCBakerPhD/check-runner-action](https://github
 | Run EMBER log extraction | Daily, 10:00 UTC |
 | Update EMBER summaries | Sundays, Wednesdays and Saturdays, 16:00 UTC |
 | Update unassociated EMBER summaries | 1st of each month, 13:00 UTC |
-| Install EMBER extraction packages (creates the environment on Python 3.14 if needed; `recreate` rebuilds it; sets up restic) | Manual dispatch only |
+| Install EMBER extraction packages (creates the environment on Python 3.14 if needed and upgrades its packages, so `dandi` keeps up with the minimum client version the EMBER-DANDI API requires; `recreate` rebuilds it on dispatch; sets up restic) | Saturdays, 14:00 UTC, and manual dispatch |
 | Scan EMBER extraction cache for excluded IPs (`validate excluded`, which fails, and so emails, if the cache still holds their requests) | Manual dispatch only |
 | Remove excluded IPs from EMBER extraction cache (restic snapshot, then `reset excluded`, then `validate excluded`, which must come back clean; the removal is permanent, so un-excluding an IP later needs a full re-extraction) | Manual dispatch only |
 
@@ -30,7 +30,9 @@ no repository variables are needed. The remove workflow snapshots the cache with
 does, using `snapshots/restic`, its password file `snapshots/.restic-password`, the repository `snapshots/backups`, and
 `tmp` as its temporary directory.
 
-On a fresh runner, dispatching the install workflow downloads `uv` and creates the environment. It also sets up restic
+On a fresh runner, dispatching the install workflow downloads `uv` and creates the environment. Its weekly run then
+upgrades the packages in place. It fails at once, and emails, if another run holds the shared lock, and the next week's
+run tries again. The install also sets up restic, on every run,
 for the snapshots. It installs a pinned, checksum-verified binary at `snapshots/restic` when it is missing, and writes
 the `RESTIC_PASSWORD` secret to `snapshots/.restic-password`, which every restic step reads. The secret is first
 checked against an existing repository `snapshots/backups`, which is only initialized when it is missing. An existing
